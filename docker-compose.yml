@@ -1,0 +1,45 @@
+
+
+services:
+  # Service 1: PostgreSQL
+  postgres:
+    container_name: ${POSTGRES_CONTAINER_NAME} 
+    image: postgres:14                         # Versi 14 (Ketentuan 1b)
+    restart: always
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+    ports:
+      - "${POSTGRES_PORT_EXT}:5432"            # Mapping port: 22014:5432 (Ketentuan 1d)
+    volumes:
+      - postgres_data:/var/lib/postgresql/data 
+    networks:
+      - postgres_network
+
+  # Service 2: PGADMIN4
+  pgadmin:
+    container_name: ${PGADMIN_CONTAINER_NAME}  # Akan menjadi: pgadmin_SARAHNY
+    image: dpage/pgadmin4                      # Menggunakan PGADMIN4 (Ketentuan 2b)
+    restart: always
+    environment:
+      PGADMIN_DEFAULT_EMAIL: ${PGADMIN_EMAIL}
+      PGADMIN_DEFAULT_PASSWORD: ${PGADMIN_PASSWORD}
+    ports:
+      - "${PGADMIN_PORT_EXT}:80"               # Mapping port: 44014:80 (Ketentuan 2c)
+    volumes:
+      - pgadmin_data:/var/lib/pgadmin
+    networks:
+      - postgres_network
+    depends_on:
+      - postgres
+
+# Definisi Volume
+volumes:
+  postgres_data:
+  pgadmin_data:
+
+# Definisi Network
+networks:
+  postgres_network:
+    driver: bridge
